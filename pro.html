@@ -105,6 +105,22 @@
   .st.confirmee { color: var(--green); background: #e7f5ec; border-color: #bfe3cd; }
   .st.annulee, .st.absent { color: var(--red); background: #fdecea; border-color: #f3c6c1; }
   .st.terminee { color: var(--muted); background: var(--card2); }
+
+  /* ---------- Horaires et menu ---------- */
+  .btnrow { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chk { display: flex; flex-direction: row; align-items: center; gap: 8px; color: var(--text); font-size: .9rem; cursor: pointer; }
+  .chk input { width: 20px; height: 20px; padding: 0; accent-color: var(--gold); flex: 0 0 auto; }
+  .hrow { display: grid; grid-template-columns: 110px auto 1fr 1fr; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .hrow .dn { font-weight: 600; }
+  @media (max-width: 520px) { .hrow { grid-template-columns: 1fr 1fr; } }
+  .mcat { margin-top: 16px; font-family: Georgia, "Times New Roman", serif; font-weight: 600; color: var(--gold); }
+  .plat { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .plat.off { opacity: .65; }
+  .plat-img, .plat-ph { width: 72px; height: 72px; border-radius: 10px; flex: 0 0 auto; object-fit: cover; background: var(--card2); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+  .plat-body { flex: 1; display: grid; gap: 4px; align-content: start; min-width: 0; }
+  .plat-top { display: flex; justify-content: space-between; gap: 8px; }
+  .plat-prix { color: var(--gold); font-weight: 600; white-space: nowrap; }
+  .form-sep { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -231,6 +247,61 @@
       <p class="msg" id="phMsg" hidden></p>
     </div>
 
+    <!-- Horaires et adresse d'un établissement -->
+    <div class="card" id="hoursCard" hidden>
+      <div class="head">
+        <div>
+          <h2 id="hTitle"></h2>
+          <p class="sub">Les clients verront « Ouvert maintenant » ou « Fermé », ainsi que le bouton Itinéraire.</p>
+        </div>
+        <button class="btn btn-ghost small" id="hClose" type="button">Fermer</button>
+      </div>
+      <div id="hRows"></div>
+      <button class="btn btn-ghost small" id="hCopy" type="button" style="margin-top:10px">Copier les horaires du lundi sur tous les jours</button>
+      <p class="hint" style="margin-top:6px">Si tu fermes après minuit (ex : ouvert de 18:00 à 02:00), mets simplement 02:00 comme heure de fermeture.</p>
+      <div class="form-sep" style="display:grid;gap:12px">
+        <label>Adresse ou repère (facultatif)<input type="text" id="hAdresse" maxlength="200" placeholder="Ex : En face de la pharmacie, route du Niger"></label>
+        <label>Lien Google Maps (facultatif)<input type="url" id="hLien" maxlength="300" inputmode="url" placeholder="https://maps.app.goo.gl/..."></label>
+        <p class="hint">Pour le lien : ouvre ton restaurant dans Google Maps, touche « Partager », puis « Copier le lien ». Sans lien, l'itinéraire se base sur le nom, le quartier et la ville.</p>
+        <p class="msg" id="hMsg" hidden></p>
+        <button class="btn btn-gold" id="hSave" type="button">Enregistrer</button>
+      </div>
+    </div>
+
+    <!-- Menu d'un établissement -->
+    <div class="card" id="menuCard" hidden>
+      <div class="head">
+        <div>
+          <h2 id="mTitle"></h2>
+          <p class="sub">Ajoute tes plats avec leur prix. Une photo rend le plat bien plus attirant, mais elle est facultative.</p>
+        </div>
+        <button class="btn btn-ghost small" id="mClose" type="button">Fermer</button>
+      </div>
+      <p class="msg" id="mMsg" hidden></p>
+      <div id="mList"></div>
+      <form id="mForm" class="form-sep" novalidate>
+        <h3 id="mFormTitle">Ajouter un plat</h3>
+        <div class="two">
+          <label>Catégorie<input type="text" id="mCat" list="mCats" maxlength="60" placeholder="Ex : Plats"></label>
+          <label><span>Prix (<span id="mDevise"></span>)</span><input type="number" id="mPrix" min="0" step="any" inputmode="decimal" placeholder="Ex : 35000"></label>
+        </div>
+        <datalist id="mCats"></datalist>
+        <label>Nom du plat<input type="text" id="mNom" maxlength="100" placeholder="Ex : Poulet braisé"></label>
+        <label>Description (facultatif)<textarea id="mDesc" maxlength="300" placeholder="Ingrédients, accompagnement…"></textarea></label>
+        <div>
+          <label class="btn btn-ghost filebtn" for="mFile">📷 Choisir une photo du plat (facultatif)</label>
+          <input type="file" id="mFile" accept="image/*" hidden>
+          <p class="hint" id="mFileName"></p>
+        </div>
+        <label class="chk" id="mRemoveWrap" hidden><input type="checkbox" id="mRemove"> Retirer la photo actuelle</label>
+        <label class="chk"><input type="checkbox" id="mDispo" checked> Visible par les clients</label>
+        <div class="acts">
+          <button class="btn btn-gold" type="submit" id="mBtn">Ajouter au menu</button>
+          <button class="btn btn-ghost" type="button" id="mCancel" hidden>Annuler la modification</button>
+        </div>
+      </form>
+    </div>
+
     <div class="card" id="addCard">
       <h2>Ajouter un restaurant</h2>
       <p class="sub">Ces informations apparaîtront sur la fiche publique. Tu ajouteras les photos juste après l'enregistrement.</p>
@@ -292,7 +363,7 @@ const CURRENCIES = ["GNF", "XOF", "EUR", "USD", "CNY", "SLE", "LRD"];
 const COUNTRY_CURRENCY = { GN: "GNF", SN: "XOF", CI: "XOF", ML: "XOF", GW: "XOF", SL: "SLE", LR: "LRD", FR: "EUR", CN: "CNY" };
 const ROLES = { proprietaire: "Propriétaire", manager: "Manager", employe: "Employé" };
 
-const state = { user: null, org: null, role: null, etabs: [], photos: {}, photoEtab: null, uploading: false, reservations: [] };
+const state = { user: null, org: null, role: null, etabs: [], photos: {}, photoEtab: null, uploading: false, reservations: [], hoursEtab: null, menuEtab: null, menu: {}, editPlat: null, savingMenu: false };
 
 function canEdit() { return state.role === "proprietaire" || state.role === "manager"; }
 
@@ -333,6 +404,8 @@ function frError(err) {
   if (m.includes("valid email") || m.includes("invalid email")) return "Adresse e-mail invalide.";
   if (m.includes("failed to fetch") || m.includes("network")) return "Pas de connexion internet. Réessaie dans un instant.";
   if (m.includes("maximum 8 photos")) return "Maximum 8 photos par établissement.";
+  if (m.includes("maximum 200 plats")) return "Maximum 200 plats par établissement.";
+  if (m.includes("schema cache") || m.includes("does not exist") || m.includes("could not find")) return "La base de données n'est pas à jour : lance d'abord le fichier menu_horaires_supabase.sql dans Supabase (Éditeur SQL).";
   if (m.includes("trop de demandes")) return "Trop de demandes. Réessaie dans quelques minutes.";
   if (m.includes("exceeded the maximum") || m.includes("too large") || m.includes("payload")) return "La photo est trop lourde.";
   if (m.includes("password")) return "Mot de passe refusé : utilise au moins 8 caractères.";
@@ -403,8 +476,8 @@ $("fSignup").addEventListener("submit", async e => {
 $("btnOut").addEventListener("click", async () => {
   if (db) await db.auth.signOut();
   state.user = null; state.org = null; state.role = null;
-  state.etabs = []; state.photos = {}; state.photoEtab = null; state.reservations = [];
-  $("photosCard").hidden = true;
+  state.etabs = []; state.photos = {}; state.photoEtab = null; state.reservations = []; state.menu = {};
+  closePanels();
   $("resCard").hidden = true;
   show("vAuth");
 });
@@ -466,6 +539,8 @@ async function loadEtabs() {
   }
   renderEtabs();
   if (state.photoEtab) renderPhotos();
+  if (state.hoursEtab) renderHours();
+  if (state.menuEtab) renderMenu();
 }
 
 function renderEtabs() {
@@ -494,14 +569,22 @@ function renderEtabs() {
         '<div class="place">📍 ' + esc(place) + "</div>" +
         (prix ? '<div class="price">' + prix + "</div>" : "") +
         statut +
-        '<button class="btn btn-ghost small" type="button" data-photos="' + esc(x.id) + '">📷 Photos (' + n + ")</button>" +
+        '<div class="btnrow">' +
+          '<button class="btn btn-ghost small" type="button" data-photos="' + esc(x.id) + '">📷 Photos (' + n + ")</button>" +
+          '<button class="btn btn-ghost small" type="button" data-hours="' + esc(x.id) + '">🕒 Horaires</button>' +
+          '<button class="btn btn-ghost small" type="button" data-menu="' + esc(x.id) + '">🍴 Menu</button>' +
+        "</div>" +
       "</div></div>";
   }).join("");
 }
 
 $("etabList").addEventListener("click", e => {
   const b = e.target.closest("[data-photos]");
-  if (b) openPhotos(b.dataset.photos);
+  if (b) return openPhotos(b.dataset.photos);
+  const h = e.target.closest("[data-hours]");
+  if (h) return openHours(h.dataset.hours);
+  const m = e.target.closest("[data-menu]");
+  if (m) openMenu(m.dataset.menu);
 });
 
 $("fOrg").addEventListener("submit", async e => {
@@ -567,6 +650,7 @@ function currentEtab() {
 }
 
 function openPhotos(etabId) {
+  closePanels();
   state.photoEtab = etabId;
   msg("phMsg", "");
   renderPhotos();
@@ -652,7 +736,7 @@ function chargerImage(file) {
   });
 }
 
-async function compresser(file) {
+async function compresser(file, maxDim) {
   let src;
   try {
     src = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -662,7 +746,7 @@ async function compresser(file) {
   const largeur = src.width || src.naturalWidth;
   const hauteur = src.height || src.naturalHeight;
   if (!largeur || !hauteur) throw new Error("illisible");
-  const ratio = Math.min(1, 1600 / Math.max(largeur, hauteur));
+  const ratio = Math.min(1, (maxDim || 1600) / Math.max(largeur, hauteur));
   const w = Math.max(1, Math.round(largeur * ratio));
   const h = Math.max(1, Math.round(hauteur * ratio));
   const canvas = document.createElement("canvas");
@@ -737,6 +821,358 @@ $("phFile").addEventListener("change", async e => {
   if (echecs.length) texte += " Problèmes : " + echecs.join(" ");
   if (n >= MIN_PHOTOS && etab.actif) texte += " Ton établissement est maintenant visible au public.";
   msg("phMsg", texte, echecs.length ? "err" : "ok");
+});
+
+/* =========================================================
+   5 ter. HORAIRES, ADRESSE ET MENU
+   ========================================================= */
+const JOURS = [["lun", "Lundi"], ["mar", "Mardi"], ["mer", "Mercredi"], ["jeu", "Jeudi"], ["ven", "Vendredi"], ["sam", "Samedi"], ["dim", "Dimanche"]];
+
+function etabById(id) { return state.etabs.find(x => x.id === id) || null; }
+
+/* Un seul panneau ouvert à la fois : photos, horaires ou menu */
+function closePanels() {
+  state.photoEtab = null; state.hoursEtab = null; state.menuEtab = null; state.editPlat = null;
+  $("photosCard").hidden = true;
+  $("hoursCard").hidden = true;
+  $("menuCard").hidden = true;
+}
+
+/* ----- Horaires et adresse ----- */
+function openHours(etabId) {
+  closePanels();
+  state.hoursEtab = etabId;
+  msg("hMsg", "");
+  renderHours();
+  $("hoursCard").hidden = false;
+  $("hoursCard").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderHours() {
+  const etab = etabById(state.hoursEtab);
+  if (!etab) { $("hoursCard").hidden = true; return; }
+  const edit = canEdit();
+  const h = (etab.horaires && typeof etab.horaires === "object") ? etab.horaires : {};
+  $("hTitle").textContent = "Horaires et adresse : " + etab.nom;
+  $("hRows").innerHTML = JOURS.map(j => {
+    const s = h[j[0]];
+    const ouvert = !!(s && s.o && s.f);
+    return '<div class="hrow" data-day="' + j[0] + '">' +
+      '<span class="dn">' + j[1] + "</span>" +
+      '<label class="chk"><input type="checkbox" class="hOn"' + (ouvert ? " checked" : "") + (edit ? "" : " disabled") + "> Ouvert</label>" +
+      '<input type="time" class="hO" value="' + (ouvert ? esc(s.o) : "09:00") + '"' + (ouvert && edit ? "" : " disabled") + ">" +
+      '<input type="time" class="hF" value="' + (ouvert ? esc(s.f) : "22:00") + '"' + (ouvert && edit ? "" : " disabled") + ">" +
+    "</div>";
+  }).join("");
+  $("hAdresse").value = etab.adresse || "";
+  $("hLien").value = etab.lien_carte || "";
+  $("hAdresse").disabled = !edit;
+  $("hLien").disabled = !edit;
+  $("hSave").hidden = !edit;
+  $("hCopy").hidden = !edit;
+}
+
+$("hRows").addEventListener("change", e => {
+  const cb = e.target.closest(".hOn");
+  if (!cb) return;
+  const row = cb.closest(".hrow");
+  row.querySelector(".hO").disabled = !cb.checked;
+  row.querySelector(".hF").disabled = !cb.checked;
+});
+
+$("hCopy").addEventListener("click", () => {
+  const rows = Array.from($("hRows").children);
+  if (!rows.length) return;
+  const on = rows[0].querySelector(".hOn").checked;
+  const o = rows[0].querySelector(".hO").value;
+  const f = rows[0].querySelector(".hF").value;
+  rows.forEach(r => {
+    r.querySelector(".hOn").checked = on;
+    r.querySelector(".hO").value = o;
+    r.querySelector(".hF").value = f;
+    r.querySelector(".hO").disabled = !on;
+    r.querySelector(".hF").disabled = !on;
+  });
+  msg("hMsg", "Les horaires du lundi sont copiés sur tous les jours. N'oublie pas d'enregistrer.", "info");
+});
+
+$("hClose").addEventListener("click", closePanels);
+
+$("hSave").addEventListener("click", async () => {
+  const etab = etabById(state.hoursEtab);
+  if (!etab) return;
+  if (!canEdit()) return msg("hMsg", "Ton rôle ne permet pas de modifier les horaires.", "err");
+  const horaires = {};
+  let erreur = "";
+  Array.from($("hRows").children).forEach(r => {
+    if (!r.querySelector(".hOn").checked) return;
+    const nomJour = r.querySelector(".dn").textContent.toLowerCase();
+    const o = r.querySelector(".hO").value;
+    const f = r.querySelector(".hF").value;
+    if (!o || !f) { erreur = erreur || "Entre l'heure d'ouverture et l'heure de fermeture pour " + nomJour + "."; return; }
+    if (o === f) { erreur = erreur || "Pour " + nomJour + " : l'heure de fermeture doit être différente de l'heure d'ouverture."; return; }
+    horaires[r.dataset.day] = { o: o, f: f };
+  });
+  if (erreur) return msg("hMsg", erreur, "err");
+  const adresse = $("hAdresse").value.trim();
+  const lien = $("hLien").value.trim();
+  if (adresse.length > 200) return msg("hMsg", "L'adresse est trop longue (200 caractères maximum).", "err");
+  if (lien && (!/^https:\/\//i.test(lien) || lien.length > 300)) {
+    return msg("hMsg", "Le lien de la carte doit commencer par https:// (copie-le depuis Google Maps avec « Partager »).", "err");
+  }
+  msg("hMsg", "");
+  busy($("hSave"), true, "Enregistrement…");
+  const r = await db.from("etablissements")
+    .update({ horaires: horaires, adresse: adresse || null, lien_carte: lien || null })
+    .eq("id", etab.id)
+    .select("id");
+  busy($("hSave"), false, "Enregistrer");
+  if (r.error) return msg("hMsg", frError(r.error), "err");
+  if (!r.data || !r.data.length) return msg("hMsg", "Modification refusée : ton rôle ne permet pas de modifier cet établissement.", "err");
+  await loadEtabs();
+  msg("hMsg", "Enregistré. Les horaires et l'adresse apparaissent maintenant sur la fiche publique.", "ok");
+});
+
+/* ----- Menu ----- */
+function openMenu(etabId) {
+  closePanels();
+  state.menuEtab = etabId;
+  msg("mMsg", "");
+  resetDishForm();
+  renderMenu();
+  $("menuCard").hidden = false;
+  $("menuCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  loadMenu(etabId);
+}
+
+async function loadMenu(etabId) {
+  const r = await db.from("plats_menu")
+    .select("*")
+    .eq("etablissement_id", etabId)
+    .order("ordre", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (state.menuEtab !== etabId) return;
+  if (r.error) { msg("mMsg", frError(r.error), "err"); return; }
+  state.menu[etabId] = r.data || [];
+  renderMenu();
+}
+
+function fmtPrixPlat(v, devise) {
+  if (v == null) return "";
+  let nb;
+  try { nb = Number(v).toLocaleString("fr-FR"); } catch (e) { nb = String(v); }
+  return nb + " " + devise;
+}
+
+function renderMenu() {
+  const etab = etabById(state.menuEtab);
+  if (!etab) { $("menuCard").hidden = true; return; }
+  const edit = canEdit();
+  const plats = state.menu[etab.id];
+  $("mTitle").textContent = "Menu : " + etab.nom;
+  $("mDevise").textContent = etab.devise;
+  $("mForm").hidden = !edit;
+  if (!plats) { $("mList").innerHTML = '<p class="empty">Chargement du menu…</p>'; return; }
+
+  const categories = ["Entrées", "Plats", "Desserts", "Boissons"];
+  plats.forEach(p => {
+    const c = (p.categorie || "").trim();
+    if (c && !categories.some(x => x.toLowerCase() === c.toLowerCase())) categories.push(c);
+  });
+  $("mCats").innerHTML = categories.map(c => '<option value="' + esc(c) + '"></option>').join("");
+
+  if (!plats.length) {
+    $("mList").innerHTML = '<p class="empty">Aucun plat pour l\'instant. ' + (edit ? "Ajoute ton premier plat ci-dessous." : "") + "</p>";
+    return;
+  }
+
+  const groupes = [], index = {};
+  plats.forEach(p => {
+    const k = (p.categorie || "").trim().toLowerCase();
+    if (!(k in index)) { index[k] = groupes.length; groupes.push({ nom: (p.categorie || "").trim(), items: [] }); }
+    groupes[index[k]].items.push(p);
+  });
+
+  $("mList").innerHTML = groupes.map(g =>
+    '<div class="mcat">' + esc(g.nom || "Sans catégorie") + "</div>" +
+    g.items.map(p =>
+      '<div class="plat' + (p.disponible ? "" : " off") + '">' +
+        (p.photo
+          ? '<img class="plat-img" loading="lazy" alt="" src="' + esc(photoUrl(p.photo)) + '">'
+          : '<div class="plat-ph">🍽️</div>') +
+        '<div class="plat-body">' +
+          '<div class="plat-top"><strong>' + esc(p.nom) + '</strong><span class="plat-prix">' + esc(fmtPrixPlat(p.prix, etab.devise)) + "</span></div>" +
+          (p.description ? '<div class="hint">' + esc(p.description) + "</div>" : "") +
+          (p.disponible ? "" : '<span class="badge off">Masqué aux clients</span>') +
+          (edit
+            ? '<div class="acts">' +
+                '<button class="btn btn-ghost small" type="button" data-ptoggle="' + esc(p.id) + '">' + (p.disponible ? "Masquer" : "Afficher") + "</button>" +
+                '<button class="btn btn-ghost small" type="button" data-pedit="' + esc(p.id) + '">Modifier</button>' +
+                '<button class="btn btn-danger small" type="button" data-pdel="' + esc(p.id) + '">Supprimer</button>' +
+              "</div>"
+            : "") +
+        "</div></div>"
+    ).join("")
+  ).join("");
+}
+
+function resetDishForm() {
+  state.editPlat = null;
+  $("mForm").reset();
+  $("mFormTitle").textContent = "Ajouter un plat";
+  $("mBtn").textContent = "Ajouter au menu";
+  $("mCancel").hidden = true;
+  $("mRemoveWrap").hidden = true;
+  $("mFileName").textContent = "";
+  $("mDispo").checked = true;
+}
+
+function startEditDish(p) {
+  state.editPlat = p.id;
+  $("mCat").value = p.categorie || "";
+  $("mNom").value = p.nom || "";
+  $("mPrix").value = p.prix == null ? "" : p.prix;
+  $("mDesc").value = p.description || "";
+  $("mDispo").checked = !!p.disponible;
+  $("mFile").value = "";
+  $("mFileName").textContent = p.photo ? "Ce plat a déjà une photo. Choisis-en une autre pour la remplacer." : "";
+  $("mRemove").checked = false;
+  $("mRemoveWrap").hidden = !p.photo;
+  $("mFormTitle").textContent = "Modifier le plat";
+  $("mBtn").textContent = "Enregistrer les modifications";
+  $("mCancel").hidden = false;
+  msg("mMsg", "");
+  $("mForm").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+$("mClose").addEventListener("click", closePanels);
+$("mCancel").addEventListener("click", () => { resetDishForm(); msg("mMsg", ""); });
+
+$("mFile").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0];
+  $("mFileName").textContent = f ? "Photo choisie : " + f.name : "";
+});
+
+$("mList").addEventListener("click", async e => {
+  const etab = etabById(state.menuEtab);
+  if (!etab || state.savingMenu || !canEdit()) return;
+  const plats = state.menu[etab.id] || [];
+  const tog = e.target.closest("[data-ptoggle]");
+  const ed = e.target.closest("[data-pedit]");
+  const del = e.target.closest("[data-pdel]");
+
+  if (ed) {
+    const p = plats.find(x => x.id === ed.dataset.pedit);
+    if (p) startEditDish(p);
+    return;
+  }
+  if (tog) {
+    const p = plats.find(x => x.id === tog.dataset.ptoggle);
+    if (!p) return;
+    tog.disabled = true;
+    const r = await db.from("plats_menu").update({ disponible: !p.disponible }).eq("id", p.id).select("id");
+    if (r.error) { tog.disabled = false; return msg("mMsg", frError(r.error), "err"); }
+    if (!r.data || !r.data.length) { tog.disabled = false; return msg("mMsg", "Modification refusée.", "err"); }
+    msg("mMsg", p.disponible ? "Plat masqué aux clients." : "Plat visible par les clients.", "ok");
+    return loadMenu(etab.id);
+  }
+  if (del) {
+    const p = plats.find(x => x.id === del.dataset.pdel);
+    if (!p) return;
+    if (!confirm("Supprimer « " + p.nom + " » du menu ?")) return;
+    del.disabled = true;
+    const r = await db.from("plats_menu").delete().eq("id", p.id);
+    if (r.error) { del.disabled = false; return msg("mMsg", frError(r.error), "err"); }
+    if (p.photo) await db.storage.from(BUCKET).remove([p.photo]);
+    if (state.editPlat === p.id) resetDishForm();
+    msg("mMsg", "Plat supprimé.", "ok");
+    return loadMenu(etab.id);
+  }
+});
+
+$("mForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const etab = etabById(state.menuEtab);
+  if (!etab || state.savingMenu) return;
+  if (!canEdit()) return msg("mMsg", "Ton rôle ne permet pas de modifier le menu.", "err");
+
+  const nom = $("mNom").value.trim();
+  const categorie = $("mCat").value.trim();
+  const description = $("mDesc").value.trim();
+  const prixTxt = $("mPrix").value.trim();
+  if (!nom) return msg("mMsg", "Entre le nom du plat.", "err");
+  if (nom.length > 100) return msg("mMsg", "Le nom du plat est trop long (100 caractères maximum).", "err");
+  if (categorie.length > 60) return msg("mMsg", "La catégorie est trop longue (60 caractères maximum).", "err");
+  if (description.length > 300) return msg("mMsg", "La description est trop longue (300 caractères maximum).", "err");
+  let prix = null;
+  if (prixTxt !== "") {
+    prix = Number(prixTxt);
+    if (!isFinite(prix) || prix < 0) return msg("mMsg", "Le prix doit être un nombre positif.", "err");
+  }
+
+  const plats = state.menu[etab.id] || [];
+  const ancien = state.editPlat ? plats.find(x => x.id === state.editPlat) : null;
+  const ancienneImage = ancien ? ancien.photo : null;
+  const fichier = $("mFile").files && $("mFile").files[0];
+
+  state.savingMenu = true;
+  busy($("mBtn"), true, "Enregistrement…");
+  msg("mMsg", "");
+
+  let chemin = ancienneImage || null;
+  let nouveauChemin = null;
+  if (fichier) {
+    if (!fichier.type || fichier.type.indexOf("image/") !== 0) {
+      state.savingMenu = false; busy($("mBtn"), false, ancien ? "Enregistrer les modifications" : "Ajouter au menu");
+      return msg("mMsg", "Le fichier choisi n'est pas une image.", "err");
+    }
+    if (fichier.size > 25 * 1024 * 1024) {
+      state.savingMenu = false; busy($("mBtn"), false, ancien ? "Enregistrer les modifications" : "Ajouter au menu");
+      return msg("mMsg", "Photo trop lourde (25 Mo maximum).", "err");
+    }
+    let blob;
+    try { blob = await compresser(fichier, 900); }
+    catch (err) {
+      state.savingMenu = false; busy($("mBtn"), false, ancien ? "Enregistrer les modifications" : "Ajouter au menu");
+      return msg("mMsg", "Photo illisible (utilise une photo JPG ou PNG).", "err");
+    }
+    nouveauChemin = etab.id + "/plats/" + uid() + ".jpg";
+    const up = await db.storage.from(BUCKET).upload(nouveauChemin, blob, { contentType: "image/jpeg", upsert: false });
+    if (up.error) {
+      state.savingMenu = false; busy($("mBtn"), false, ancien ? "Enregistrer les modifications" : "Ajouter au menu");
+      return msg("mMsg", frError(up.error), "err");
+    }
+    chemin = nouveauChemin;
+  } else if (ancien && $("mRemove").checked) {
+    chemin = null;
+  }
+
+  const ligne = {
+    categorie: categorie, nom: nom, description: description, prix: prix,
+    photo: chemin, disponible: $("mDispo").checked
+  };
+  let r;
+  if (ancien) {
+    r = await db.from("plats_menu").update(ligne).eq("id", ancien.id).select("id");
+  } else {
+    ligne.etablissement_id = etab.id;
+    ligne.ordre = plats.length ? Math.max.apply(null, plats.map(x => x.ordre)) + 1 : 0;
+    r = await db.from("plats_menu").insert(ligne).select("id");
+  }
+  state.savingMenu = false;
+  busy($("mBtn"), false, ancien ? "Enregistrer les modifications" : "Ajouter au menu");
+
+  const refuse = r.error ? frError(r.error) : ((!r.data || !r.data.length) ? "Modification refusée : ton rôle ne permet pas de modifier le menu." : "");
+  if (refuse) {
+    if (nouveauChemin) await db.storage.from(BUCKET).remove([nouveauChemin]);
+    return msg("mMsg", refuse, "err");
+  }
+  if (ancienneImage && ancienneImage !== chemin) await db.storage.from(BUCKET).remove([ancienneImage]);
+
+  const etaitModif = !!ancien;
+  resetDishForm();
+  msg("mMsg", etaitModif ? "Plat modifié." : "Plat ajouté au menu. Tu peux en ajouter un autre.", "ok");
+  loadMenu(etab.id);
 });
 
 /* =========================================================
