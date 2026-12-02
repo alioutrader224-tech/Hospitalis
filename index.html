@@ -140,6 +140,7 @@
   .label { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: 1px; }
   .actions { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; margin-top: 4px; }
   .actions .btn-wa { grid-column: 1 / -1; }
+  .actions #closeBtn2 { grid-column: 1 / -1; }
 
   /* ---------- Formulaire de réservation ---------- */
   .book { display: grid; gap: 10px; background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
@@ -172,6 +173,30 @@
   .empty .btn { margin-top: 12px; display: inline-block; }
   .book-done { display: grid; gap: 10px; padding: 12px; border-radius: 10px; background: var(--gold-soft); font-size: .92rem; }
   .book-done a.btn { text-decoration: none; }
+
+  /* ---------- Horaires, actions rapides, menu ---------- */
+  .open-st { font-size: .85rem; font-weight: 600; }
+  .open-st.on { color: #1e7a46; }
+  .open-st.off { color: #b3261e; }
+  details.hours { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--card); }
+  details.hours summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  details.hours summary::-webkit-details-marker { display: none; }
+  details.hours summary::after { content: "▾"; color: var(--muted); }
+  details.hours[open] summary::after { content: "▴"; }
+  .hours-table { margin-top: 8px; display: grid; gap: 4px; font-size: .9rem; }
+  .hours-row { display: flex; justify-content: space-between; gap: 12px; }
+  .hours-row.today { font-weight: 700; color: var(--gold); }
+  .hours-row .d { text-transform: capitalize; }
+  .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .quick .btn { padding: 10px 6px; font-size: .88rem; }
+  .menu-cat { margin-top: 10px; font-family: Georgia, "Times New Roman", "Songti SC", serif; font-weight: 600; color: var(--gold); font-size: 1.05rem; }
+  .plat { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .plat-img { width: 76px; height: 76px; border-radius: 10px; object-fit: cover; flex: 0 0 auto; background: var(--card2); }
+  .plat-info { flex: 1; min-width: 0; display: grid; gap: 3px; align-content: start; }
+  .plat-top { display: flex; justify-content: space-between; gap: 10px; }
+  .plat-nom { font-weight: 600; }
+  .plat-prix { color: var(--gold); font-weight: 600; white-space: nowrap; }
+  .plat-desc { font-size: .85rem; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -232,6 +257,15 @@ const T = {
     services: "Services", close: "Fermer",
     typeHotel: "Hôtel", typeRestaurant: "Restaurant",
     footer: "Hospitalis · Hôtels, restaurants et tourisme",
+    route: "Itinéraire", share: "Partager", menu: "Menu",
+    shareText: n => "Découvre « " + n + " » sur Hospitalis :",
+    hr: {
+      open: "Ouvert maintenant", closed: "Fermé maintenant",
+      closesAt: h => "ferme à " + h, opensAt: h => "ouvre à " + h,
+      opensDay: (d, h) => "ouvre " + d + " à " + h, tomorrow: "demain",
+      title: "Horaires d'ouverture", closedDay: "Fermé",
+      days: ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]
+    },
     bk: {
       title: "Demande de réservation", name: "Votre nom", arrival: "Arrivée", departure: "Départ",
       date: "Date", time: "Heure", guests: "Nombre de personnes", note: "Message (facultatif)",
@@ -271,6 +305,15 @@ const T = {
     services: "Services", close: "Close",
     typeHotel: "Hotel", typeRestaurant: "Restaurant",
     footer: "Hospitalis · Hotels, restaurants and travel",
+    route: "Directions", share: "Share", menu: "Menu",
+    shareText: n => "Check out \"" + n + "\" on Hospitalis:",
+    hr: {
+      open: "Open now", closed: "Closed now",
+      closesAt: h => "closes at " + h, opensAt: h => "opens at " + h,
+      opensDay: (d, h) => "opens " + d + " at " + h, tomorrow: "tomorrow",
+      title: "Opening hours", closedDay: "Closed",
+      days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+    },
     bk: {
       title: "Booking request", name: "Your name", arrival: "Check-in", departure: "Check-out",
       date: "Date", time: "Time", guests: "Number of guests", note: "Message (optional)",
@@ -310,6 +353,15 @@ const T = {
     services: "服务设施", close: "关闭",
     typeHotel: "酒店", typeRestaurant: "餐厅",
     footer: "Hospitalis · 酒店、餐厅与旅游",
+    route: "导航", share: "分享", menu: "菜单",
+    shareText: n => "推荐「" + n + "」，来自 Hospitalis：",
+    hr: {
+      open: "营业中", closed: "已打烊",
+      closesAt: h => h + " 打烊", opensAt: h => h + " 开门",
+      opensDay: (d, h) => d + " " + h + " 开门", tomorrow: "明天",
+      title: "营业时间", closedDay: "休息",
+      days: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"]
+    },
     bk: {
       title: "预订申请", name: "您的姓名", arrival: "入住日期", departure: "退房日期",
       date: "日期", time: "时间", guests: "人数", note: "留言（选填）",
@@ -371,6 +423,9 @@ function toPlace(r) {
     currency: r.devise,
     phone: String(r.telephone || "").replace(/\D/g, ""),
     tz: r.fuseau_horaire || "Africa/Conakry",
+    hours: (r.horaires && typeof r.horaires === "object") ? r.horaires : {},
+    address: r.adresse || "",
+    mapLink: r.lien_carte || "",
     svc: Array.isArray(r.services) ? r.services : [],
     desc: (r.description && typeof r.description === "object") ? r.description : {},
     photos: photos
@@ -400,6 +455,7 @@ async function loadPlaces() {
   PLACES = places;
   renderStatic();
   renderList();
+  openFromLink();
 }
 
 function showLoadError() {
@@ -490,6 +546,168 @@ function formatPrice(p) {
 }
 
 /* =========================================================
+   3 bis. HORAIRES, ITINÉRAIRE, PARTAGE ET MENU
+   ========================================================= */
+const DAYKEYS = ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"];
+
+function toMin(hhmm) {
+  const x = String(hhmm || "").split(":");
+  return (parseInt(x[0], 10) || 0) * 60 + (parseInt(x[1], 10) || 0);
+}
+
+/* Créneau d'un jour (0 = dimanche) ou null si fermé */
+function slotOf(p, d) {
+  const s = p.hours && p.hours[DAYKEYS[d]];
+  if (!s || !s.o || !s.f) return null;
+  return { o: toMin(s.o), f: toMin(s.f), os: s.o, fs: s.f };
+}
+
+/* Heure actuelle dans le fuseau de l'établissement */
+function nowIn(tz) {
+  try {
+    const q = {};
+    new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23" })
+      .formatToParts(new Date()).forEach(x => { q[x.type] = x.value; });
+    const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(q.weekday);
+    if (wd < 0) throw new Error("jour inconnu");
+    return { wd: wd, m: (parseInt(q.hour, 10) % 24) * 60 + parseInt(q.minute, 10) };
+  } catch (e) {
+    const d = new Date();
+    return { wd: d.getDay(), m: d.getHours() * 60 + d.getMinutes() };
+  }
+}
+
+/* Renvoie null (pas d'horaires) ou { open: true/false, text: "..." } */
+function openInfo(p) {
+  const H = t().hr;
+  if (!DAYKEYS.some((k, i) => slotOf(p, i))) return null;
+  const n = nowIn(p.tz);
+  const today = slotOf(p, n.wd);
+  const yest = slotOf(p, (n.wd + 6) % 7);
+
+  if (today) {
+    if (today.f > today.o && n.m >= today.o && n.m < today.f) return { open: true, text: H.closesAt(today.fs) };
+    if (today.f < today.o && n.m >= today.o) return { open: true, text: H.closesAt(today.fs) };
+  }
+  if (yest && yest.f < yest.o && n.m < yest.f) return { open: true, text: H.closesAt(yest.fs) };
+
+  if (today && n.m < today.o) return { open: false, text: H.opensAt(today.os) };
+  for (let k = 1; k <= 7; k++) {
+    const d = (n.wd + k) % 7;
+    const s = slotOf(p, d);
+    if (s) return { open: false, text: H.opensDay(k === 1 ? H.tomorrow : H.days[d], s.os) };
+  }
+  return { open: false, text: "" };
+}
+
+function statusHtml(p) {
+  const i = openInfo(p);
+  if (!i) return "";
+  const H = t().hr;
+  return '<div class="open-st ' + (i.open ? "on" : "off") + '">● ' + esc(i.open ? H.open : H.closed) + (i.text ? " · " + esc(i.text) : "") + "</div>";
+}
+
+function hoursHtml(p) {
+  const i = openInfo(p);
+  if (!i) return "";
+  const H = t().hr;
+  const today = nowIn(p.tz).wd;
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  const rows = order.map(d => {
+    const s = slotOf(p, d);
+    return '<div class="hours-row' + (d === today ? " today" : "") + '"><span class="d">' + esc(H.days[d]) + "</span><span>" +
+      (s ? esc(s.os + " – " + s.fs) : esc(H.closedDay)) + "</span></div>";
+  }).join("");
+  return '<details class="hours"><summary>' + statusHtml(p) + "</summary>" +
+    '<div class="hours-table">' + rows + "</div></details>";
+}
+
+function routeUrl(p) {
+  if (p.mapLink && /^https:\/\//i.test(p.mapLink)) return p.mapLink;
+  const dest = [p.name, p.address || p.area, p.city, t().country[p.country] || p.country].filter(Boolean).join(", ");
+  return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(dest);
+}
+
+function shareUrl(p) {
+  return location.origin + location.pathname + "?e=" + encodeURIComponent(p.id);
+}
+
+function sharePlace(p) {
+  const L = t();
+  const url = shareUrl(p);
+  const text = L.shareText(p.name);
+  if (navigator.share) {
+    navigator.share({ title: p.name, text: text, url: url }).catch(() => {});
+    return;
+  }
+  window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + url), "_blank", "noopener");
+}
+
+/* Ouvre directement la fiche si le lien contient ?e=... (lien partagé) */
+let linkHandled = false;
+function openFromLink() {
+  if (linkHandled) return;
+  linkHandled = true;
+  let id = "";
+  try { id = new URLSearchParams(location.search).get("e") || ""; } catch (e) { id = ""; }
+  if (id && PLACES.some(x => x.id === id)) openSheet(id);
+}
+
+function fmtMoney(v, cur) {
+  let nb;
+  try { nb = Number(v).toLocaleString(state.lang === "zh" ? "zh-CN" : state.lang); }
+  catch (e) { nb = String(v); }
+  return nb + " " + esc(cur);
+}
+
+function menuHtml(items, p) {
+  const groups = [], idx = {};
+  items.forEach(x => {
+    const k = (x.categorie || "").trim().toLowerCase();
+    if (!(k in idx)) { idx[k] = groups.length; groups.push({ nom: (x.categorie || "").trim(), items: [] }); }
+    groups[idx[k]].items.push(x);
+  });
+  return '<div class="label">' + esc(t().menu) + "</div>" + groups.map(g =>
+    (g.nom ? '<div class="menu-cat">' + esc(g.nom) + "</div>" : "") +
+    g.items.map(x =>
+      '<div class="plat">' +
+        (x.photo ? '<img class="plat-img" loading="lazy" alt="' + esc(x.nom) + '" src="' + esc(db.storage.from(BUCKET).getPublicUrl(x.photo).data.publicUrl) + '">' : "") +
+        '<div class="plat-info">' +
+          '<div class="plat-top"><span class="plat-nom">' + esc(x.nom) + "</span>" +
+            (x.prix == null ? "" : '<span class="plat-prix">' + fmtMoney(x.prix, p.currency) + "</span>") + "</div>" +
+          (x.description ? '<div class="plat-desc">' + esc(x.description) + "</div>" : "") +
+        "</div></div>"
+    ).join("")
+  ).join("");
+}
+
+/* Le menu est chargé seulement quand on ouvre la fiche (pour rester léger avec une connexion lente) */
+async function loadMenu(p) {
+  const show = items => {
+    const box = $("menuBox");
+    if (!box || box.dataset.id !== p.id) return;
+    if (!items || !items.length) { box.hidden = true; return; }
+    box.innerHTML = menuHtml(items, p);
+    box.hidden = false;
+  };
+  if (p.menu) return show(p.menu);
+  try {
+    if (!db) throw new Error("service indisponible");
+    const r = await db.from("plats_menu")
+      .select("id, categorie, nom, description, prix, photo, ordre")
+      .eq("etablissement_id", p.id)
+      .eq("disponible", true)
+      .order("ordre", { ascending: true })
+      .order("created_at", { ascending: true });
+    if (r.error) throw r.error;
+    p.menu = r.data || [];
+  } catch (e) {
+    return show(null);
+  }
+  show(p.menu);
+}
+
+/* =========================================================
    4. AFFICHAGE
    ========================================================= */
 function renderStatic() {
@@ -550,6 +768,7 @@ function renderList() {
       '<div class="body">' +
         "<h3>" + esc(p.name) + "</h3>" +
         '<div class="place">📍 ' + esc(placeText(p)) + "</div>" +
+        statusHtml(p) +
         priceHtml(p, unit) +
         '<button class="btn btn-gold" data-open="' + p.id + '">' + L.details + "</button>" +
       "</div></article>";
@@ -705,16 +924,23 @@ function openSheet(id) {
     '<div class="inner">' +
       "<h2>" + esc(p.name) + "</h2>" +
       '<div class="place">📍 ' + esc(placeText(p)) + "</div>" +
+      (p.address ? '<div class="place">🧭 ' + esc(p.address) + "</div>" : "") +
       priceHtml(p, unit) +
+      hoursHtml(p) +
+      '<div class="quick">' +
+        '<a class="btn btn-ghost" href="tel:+' + esc(p.phone) + '">📞 ' + L.call + "</a>" +
+        '<a class="btn btn-ghost" href="' + esc(routeUrl(p)) + '" target="_blank" rel="noopener">🧭 ' + L.route + "</a>" +
+        '<button type="button" class="btn btn-ghost" id="shareBtn">📤 ' + L.share + "</button>" +
+      "</div>" +
       "<p>" + esc(descOf(p)) + "</p>" +
       (p.svc.filter(s => L.svc[s]).length
         ? '<div class="label">' + L.services + "</div>" +
           '<div class="tags">' + p.svc.filter(s => L.svc[s]).map(s => '<span class="tag">' + L.svc[s] + "</span>").join("") + "</div>"
         : "") +
+      '<div id="menuBox" data-id="' + esc(p.id) + '" hidden></div>' +
       buildForm(p) +
       '<div class="actions">' +
         '<a class="btn btn-wa" href="' + wa + '" target="_blank" rel="noopener">💬 ' + L.whatsapp + "</a>" +
-        '<a class="btn btn-ghost" href="tel:+' + p.phone + '">📞 ' + L.call + "</a>" +
         '<button class="btn btn-ghost" id="closeBtn2">' + L.close + "</button>" +
       "</div>" +
     "</div>";
@@ -724,6 +950,8 @@ function openSheet(id) {
   $("closeBtn2").onclick = closeSheet;
   setupGallery();
   setupForm(p);
+  $("shareBtn").onclick = () => sharePlace(p);
+  loadMenu(p);
 }
 
 function closeSheet() {
