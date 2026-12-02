@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Hospitalis Pro</title>
+<style>
+  :root {
+    --bg: #f7f6f2; --card: #ffffff; --card2: #f1efe9; --line: #e4e1d8;
+    --gold: #9c7a2e; --gold-soft: rgba(156,122,46,.12);
+    --text: #1c1b19; --muted: #6d6a62; --red: #b3261e; --green: #1e7a46;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+
+  header { background: #fff; border-bottom: 1px solid var(--line); }
+  .top { max-width: 900px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand h1 { font-size: 1.35rem; color: var(--gold); }
+  .brand h1 span { font-size: .8rem; background: var(--gold); color: #fff; padding: 2px 8px; border-radius: 999px; vertical-align: middle; margin-left: 4px; font-family: system-ui, sans-serif; }
+  .brand p { font-size: .78rem; color: var(--muted); }
+
+  main { max-width: 900px; margin: 0 auto; padding: 20px 16px 50px; display: grid; gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  .narrow { max-width: 460px; width: 100%; margin: 20px auto 0; }
+  .center { text-align: center; color: var(--muted); }
+  .card h2 { font-size: 1.3rem; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: .9rem; margin-bottom: 14px; }
+
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--card2); border-radius: 12px; padding: 4px; margin-bottom: 16px; }
+  .tabs button { border: 0; background: transparent; padding: 9px; border-radius: 9px; cursor: pointer; color: var(--muted); font-weight: 600; }
+  .tabs button.active { background: #fff; color: var(--gold); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+  form { display: grid; gap: 12px; }
+  label { display: grid; gap: 4px; font-size: .85rem; color: var(--muted); }
+  input, select, textarea {
+    width: 100%; padding: 11px 12px; border-radius: 10px; font-size: 16px;
+    background: #fff; border: 1px solid var(--line); outline: none; color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+  textarea { resize: vertical; min-height: 70px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 520px) { .two { grid-template-columns: 1fr; } }
+  .hint { font-size: .78rem; color: var(--muted); }
+
+  .btn { border: 0; border-radius: 12px; padding: 12px 16px; cursor: pointer; font-weight: 600; text-align: center; }
+  .btn-gold { background: var(--gold); color: #fff; }
+  .btn-ghost { background: var(--card2); border: 1px solid var(--line); color: var(--text); }
+  .btn-danger { background: #fdecea; border: 1px solid #f3c6c1; color: var(--red); }
+  .btn.small { padding: 8px 12px; font-size: .85rem; }
+  .btn:disabled { opacity: .6; cursor: wait; }
+
+  .msg { padding: 10px 12px; border-radius: 10px; font-size: .9rem; }
+  .msg.err { background: #fdecea; color: var(--red); }
+  .msg.ok { background: #e7f5ec; color: var(--green); }
+  .msg.info { background: var(--gold-soft); color: var(--gold); }
+
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .role { display: inline-block; font-size: .75rem; background: var(--gold-soft); color: var(--gold); padding: 3px 10px; border-radius: 999px; margin-top: 4px; }
+  .list { display: grid; gap: 12px; margin-top: 10px; }
+  @media (min-width: 640px) { .list { grid-template-columns: 1fr 1fr; } }
+  .etab { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; display: grid; align-content: start; }
+  .etab .cover { height: 130px; background: linear-gradient(135deg, #f5e3dd, #ebd0c7); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; }
+  .etab .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .etab .info { padding: 12px 14px 14px; display: grid; gap: 5px; }
+  .etab h3 { font-size: 1.05rem; }
+  .etab .place { font-size: .85rem; color: var(--muted); }
+  .etab .price { color: var(--gold); font-weight: 600; font-size: .9rem; }
+  .badge { display: inline-block; font-size: .72rem; border: 1px solid var(--line); padding: 2px 9px; border-radius: 999px; color: var(--gold); width: fit-content; }
+  .badge.off { color: var(--red); border-color: #f3c6c1; background: #fdecea; }
+  .badge.on { color: var(--green); border-color: #bfe3cd; background: #e7f5ec; }
+  .empty { text-align: center; color: var(--muted); padding: 16px 6px; font-size: .92rem; }
+
+  /* ---------- Photos ---------- */
+  .photos { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; margin: 12px 0; }
+  @media (min-width: 640px) { .photos { grid-template-columns: repeat(3, 1fr); } }
+  .ph { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; position: relative; }
+  .ph img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--card2); }
+  .ph .tag { position: absolute; top: 8px; left: 8px; font-size: .72rem; background: var(--gold); color: #fff; padding: 2px 9px; border-radius: 999px; }
+  .ph .bar { display: grid; gap: 6px; padding: 8px; }
+  .filebtn { display: block; cursor: pointer; }
+  .filebtn.disabled { opacity: .6; pointer-events: none; }
+
+  /* ---------- Réservations ---------- */
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 4px; }
+  @media (max-width: 640px) { .three { grid-template-columns: 1fr; } }
+  a.btn { text-decoration: none; display: inline-block; }
+  .btn-wa { background: #25d366; color: #06260f; }
+  .day { margin-top: 18px; font-family: Georgia, "Times New Roman", serif; font-weight: 600; color: var(--gold); text-transform: capitalize; }
+  .res { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 8px; display: grid; gap: 6px; background: #fff; }
+  .res .row1 { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .res .who { font-weight: 600; }
+  .res .meta { font-size: .85rem; color: var(--muted); }
+  .res .note { font-size: .88rem; background: var(--card2); border-radius: 8px; padding: 6px 10px; }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .st { display: inline-block; font-size: .72rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); }
+  .st.en_attente { color: var(--gold); background: var(--gold-soft); }
+  .st.confirmee { color: var(--green); background: #e7f5ec; border-color: #bfe3cd; }
+  .st.annulee, .st.absent { color: var(--red); background: #fdecea; border-color: #f3c6c1; }
+  .st.terminee { color: var(--muted); background: var(--card2); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="brand">
+      <h1>Hospitalis <span>Pro</span></h1>
+      <p>Espace professionnel</p>
+    </div>
+    <button class="btn btn-ghost small" id="btnOut" hidden>Se déconnecter</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- Chargement -->
+  <div class="card center" id="vLoading">Chargement…</div>
+
+  <!-- Connexion / Inscription -->
+  <section class="card narrow" id="vAuth" hidden>
+    <div class="tabs" id="tabs">
+      <button type="button" class="active" data-tab="login">Connexion</button>
+      <button type="button" data-tab="signup">Inscription</button>
+    </div>
+
+    <form id="fLogin" novalidate>
+      <label>Adresse e-mail<input type="email" id="loginEmail" autocomplete="email" inputmode="email"></label>
+      <label>Mot de passe<input type="password" id="loginPass" autocomplete="current-password"></label>
+      <p class="msg err" id="loginMsg" hidden></p>
+      <button class="btn btn-gold" type="submit" id="loginBtn">Se connecter</button>
+    </form>
+
+    <form id="fSignup" novalidate hidden>
+      <label>Ton nom<input type="text" id="signName" autocomplete="name"></label>
+      <label>Adresse e-mail<input type="email" id="signEmail" autocomplete="email" inputmode="email"></label>
+      <label>Mot de passe<input type="password" id="signPass" autocomplete="new-password"></label>
+      <p class="hint">Au moins 8 caractères.</p>
+      <p class="msg err" id="signMsg" hidden></p>
+      <button class="btn btn-gold" type="submit" id="signBtn">Créer mon compte</button>
+    </form>
+  </section>
+
+  <!-- Créer son organisation (1re connexion) -->
+  <section class="card narrow" id="vOrg" hidden>
+    <h2>Bienvenue !</h2>
+    <p class="sub">Commence par créer ton organisation : c'est le nom de ton entreprise ou de ton groupe. Tu pourras ensuite y ajouter tes restaurants (et plus tard tes hôtels).</p>
+    <form id="fOrg" novalidate>
+      <label>Nom de l'organisation<input type="text" id="orgName" placeholder="Ex : Groupe Baobab"></label>
+      <label>Pays principal<select id="orgCountry"></select></label>
+      <p class="msg err" id="orgMsg" hidden></p>
+      <button class="btn btn-gold" type="submit" id="orgBtn">Créer mon organisation</button>
+    </form>
+  </section>
+
+  <!-- Tableau de bord -->
+  <section id="vDash" hidden>
+    <div class="card">
+      <div class="head">
+        <div>
+          <h2 id="dashOrg"></h2>
+          <span class="role" id="dashRole"></span>
+        </div>
+        <p class="sub" id="dashUser"></p>
+      </div>
+    </div>
+
+    <div class="card" id="resCard" hidden>
+      <div class="head">
+        <div>
+          <h2>Réservations</h2>
+          <p class="sub" id="resSub"></p>
+        </div>
+        <button class="btn btn-ghost small" id="resRefresh" type="button">↻ Actualiser</button>
+      </div>
+      <div class="three">
+        <label>Établissement<select id="fEt"></select></label>
+        <label>Statut
+          <select id="fSt">
+            <option value="">Tous</option>
+            <option value="en_attente">En attente</option>
+            <option value="confirmee">Confirmées</option>
+            <option value="annulee">Annulées</option>
+            <option value="absent">Clients absents</option>
+            <option value="terminee">Terminées</option>
+          </select>
+        </label>
+        <label>Période
+          <select id="fPe">
+            <option value="avenir">À venir</option>
+            <option value="passe">Passées</option>
+            <option value="tout">Toutes</option>
+          </select>
+        </label>
+      </div>
+      <p class="msg" id="resMsg" hidden></p>
+      <div id="resList"></div>
+      <p class="empty" id="resEmpty" hidden>Aucune réservation pour ce filtre.</p>
+    </div>
+
+    <div class="card">
+      <h2>Mes établissements</h2>
+      <p class="sub">Un établissement devient visible au public dès qu'il a au moins 3 photos.</p>
+      <div class="list" id="etabList"></div>
+      <p class="empty" id="etabEmpty" hidden>Aucun établissement pour l'instant. Ajoute ton premier restaurant ci-dessous.</p>
+    </div>
+
+    <!-- Gestion des photos d'un établissement -->
+    <div class="card" id="photosCard" hidden>
+      <div class="head">
+        <div>
+          <h2 id="phTitle"></h2>
+          <p class="sub" id="phStatus"></p>
+        </div>
+        <button class="btn btn-ghost small" id="phClose" type="button">Fermer</button>
+      </div>
+      <div class="photos" id="phGrid"></div>
+      <p class="empty" id="phEmpty" hidden>Aucune photo pour l'instant.</p>
+      <div id="phUpload">
+        <label class="btn btn-gold filebtn" id="phLabel" for="phFile">📷 Ajouter des photos</label>
+        <input type="file" id="phFile" accept="image/*" multiple hidden>
+        <p class="hint">Jusqu'à 8 photos. Elles sont réduites automatiquement pour se charger vite, même avec une connexion lente. La première photo sert de couverture.</p>
+      </div>
+      <p class="msg" id="phMsg" hidden></p>
+    </div>
+
+    <div class="card" id="addCard">
+      <h2>Ajouter un restaurant</h2>
+      <p class="sub">Ces informations apparaîtront sur la fiche publique. Tu ajouteras les photos juste après l'enregistrement.</p>
+      <form id="fEtab" novalidate>
+        <label>Nom du restaurant<input type="text" id="eNom" placeholder="Ex : Le Baobab"></label>
+        <div class="two">
+          <label>Pays<select id="ePays"></select></label>
+          <label>Ville<input type="text" id="eVille" placeholder="Ex : Conakry"></label>
+        </div>
+        <div class="two">
+          <label>Quartier<input type="text" id="eQuartier" placeholder="Ex : Kipé"></label>
+          <label>Devise<select id="eDevise"></select></label>
+        </div>
+        <div class="two">
+          <label>Numéro WhatsApp<input type="tel" id="eTel" inputmode="tel" placeholder="Ex : 224620000000"></label>
+          <label>Prix moyen par personne (facultatif)<input type="number" id="ePrix" min="0" inputmode="numeric" placeholder="Ex : 120000"></label>
+        </div>
+        <p class="hint">Numéro au format international, avec l'indicatif du pays (224 pour la Guinée), sans le « + ».</p>
+        <label>Description en français (facultatif)<textarea id="eDesc" placeholder="Cuisine, ambiance, spécialités…"></textarea></label>
+        <p class="msg" id="eMsg" hidden></p>
+        <button class="btn btn-gold" type="submit" id="eBtn">Enregistrer le restaurant</button>
+      </form>
+    </div>
+    <p class="msg info" id="noRight" hidden>Ton rôle ne permet pas d'ajouter des établissements ni des photos. Demande au propriétaire ou à un manager.</p>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* =========================================================
+   1. CONNEXION À SUPABASE (clé publique, sans danger)
+   ========================================================= */
+const SUPABASE_URL = "https://bdsimwqdlfaemioplfes.supabase.co";
+const SUPABASE_KEY = "sb_publishable_KoQ97wYN0dDfscF66S5H1g_LQBBiRLi";
+const BUCKET = "photos-etablissements";
+const MIN_PHOTOS = 3;   // doit être identique à min_photos() dans photos_supabase.sql
+const MAX_PHOTOS = 8;
+
+let db = null;
+try {
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+} catch (e) {
+  db = null;
+}
+
+/* =========================================================
+   2. OUTILS
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const COUNTRIES = {
+  GN: "Guinée", SN: "Sénégal", CI: "Côte d'Ivoire", ML: "Mali", SL: "Sierra Leone",
+  LR: "Liberia", GW: "Guinée-Bissau", FR: "France", CN: "Chine"
+};
+const CURRENCIES = ["GNF", "XOF", "EUR", "USD", "CNY", "SLE", "LRD"];
+const COUNTRY_CURRENCY = { GN: "GNF", SN: "XOF", CI: "XOF", ML: "XOF", GW: "XOF", SL: "SLE", LR: "LRD", FR: "EUR", CN: "CNY" };
+const ROLES = { proprietaire: "Propriétaire", manager: "Manager", employe: "Employé" };
+
+const state = { user: null, org: null, role: null, etabs: [], photos: {}, photoEtab: null, uploading: false, reservations: [] };
+
+function canEdit() { return state.role === "proprietaire" || state.role === "manager"; }
+
+function show(name) {
+  ["vLoading", "vAuth", "vOrg", "vDash"].forEach(v => { $(v).hidden = (v !== name); });
+  $("btnOut").hidden = (name === "vAuth" || name === "vLoading");
+}
+
+function msg(id, text, kind) {
+  const el = $(id);
+  el.textContent = text || "";
+  el.className = "msg" + (kind ? " " + kind : "");
+  el.hidden = !text;
+}
+
+function busy(btn, on, label) {
+  btn.disabled = on;
+  if (label) btn.textContent = label;
+}
+
+function uid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+  return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+}
+
+function frError(err) {
+  const raw = (err && err.message) ? err.message : "";
+  const m = raw.toLowerCase();
+  if (m.includes("invalid login")) return "E-mail ou mot de passe incorrect.";
+  if (m.includes("already registered") || m.includes("already been registered")) return "Cet e-mail est déjà utilisé. Essaie de te connecter.";
+  if (m.includes("email not confirmed")) return "Confirme d'abord ton adresse e-mail (regarde ta boîte de réception).";
+  if (m.includes("rate limit") || m.includes("too many")) return "Trop d'essais. Attends quelques minutes puis réessaie.";
+  if (m.includes("valid email") || m.includes("invalid email")) return "Adresse e-mail invalide.";
+  if (m.includes("failed to fetch") || m.includes("network")) return "Pas de connexion internet. Réessaie dans un instant.";
+  if (m.includes("maximum 8 photos")) return "Maximum 8 photos par établissement.";
+  if (m.includes("trop de demandes")) return "Trop de demandes. Réessaie dans quelques minutes.";
+  if (m.includes("exceeded the maximum") || m.includes("too large") || m.includes("payload")) return "La photo est trop lourde.";
+  if (m.includes("password")) return "Mot de passe refusé : utilise au moins 8 caractères.";
+  if (m.includes("row-level security") || m.includes("permission denied") || m.includes("not authorized")) return "Accès refusé par la base de données : " + raw;
+  return "Une erreur est survenue : " + (raw || "inconnue");
+}
+
+function fillSelects() {
+  const opts = Object.keys(COUNTRIES).map(c => '<option value="' + c + '">' + esc(COUNTRIES[c]) + "</option>").join("");
+  $("orgCountry").innerHTML = opts;
+  $("ePays").innerHTML = opts;
+  $("eDevise").innerHTML = CURRENCIES.map(c => '<option value="' + c + '">' + c + "</option>").join("");
+  $("eDevise").value = COUNTRY_CURRENCY[$("ePays").value] || "GNF";
+}
+
+function photoUrl(chemin) {
+  return db.storage.from(BUCKET).getPublicUrl(chemin).data.publicUrl;
+}
+
+/* =========================================================
+   3. CONNEXION / INSCRIPTION
+   ========================================================= */
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const signup = b.dataset.tab === "signup";
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("active", x === b));
+  $("fLogin").hidden = signup;
+  $("fSignup").hidden = !signup;
+  msg("loginMsg", ""); msg("signMsg", "");
+});
+
+$("fLogin").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!db) return msg("loginMsg", "Le service est indisponible. Vérifie ta connexion internet puis recharge la page.", "err");
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPass").value;
+  if (!email) return msg("loginMsg", "Entre ton adresse e-mail.", "err");
+  if (!password) return msg("loginMsg", "Entre ton mot de passe.", "err");
+  msg("loginMsg", "");
+  busy($("loginBtn"), true, "Connexion…");
+  const { error } = await db.auth.signInWithPassword({ email: email, password: password });
+  busy($("loginBtn"), false, "Se connecter");
+  if (error) return msg("loginMsg", frError(error), "err");
+  loadDashboard();
+});
+
+$("fSignup").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!db) return msg("signMsg", "Le service est indisponible. Vérifie ta connexion internet puis recharge la page.", "err");
+  const name = $("signName").value.trim();
+  const email = $("signEmail").value.trim();
+  const password = $("signPass").value;
+  if (!name) return msg("signMsg", "Entre ton nom.", "err");
+  if (!email) return msg("signMsg", "Entre ton adresse e-mail.", "err");
+  if (password.length < 8) return msg("signMsg", "Le mot de passe doit avoir au moins 8 caractères.", "err");
+  msg("signMsg", "");
+  busy($("signBtn"), true, "Création…");
+  const { data, error } = await db.auth.signUp({
+    email: email, password: password, options: { data: { nom_complet: name } }
+  });
+  busy($("signBtn"), false, "Créer mon compte");
+  if (error) return msg("signMsg", frError(error), "err");
+  if (data && data.session) return loadDashboard();
+  msg("signMsg", "Compte créé. Un e-mail de confirmation t'a été envoyé : clique sur le lien qu'il contient, puis reviens te connecter.", "ok");
+});
+
+$("btnOut").addEventListener("click", async () => {
+  if (db) await db.auth.signOut();
+  state.user = null; state.org = null; state.role = null;
+  state.etabs = []; state.photos = {}; state.photoEtab = null; state.reservations = [];
+  $("photosCard").hidden = true;
+  $("resCard").hidden = true;
+  show("vAuth");
+});
+
+/* =========================================================
+   4. ORGANISATION ET ÉTABLISSEMENTS
+   ========================================================= */
+async function loadDashboard() {
+  show("vLoading");
+  const u = await db.auth.getUser();
+  if (u.error || !u.data || !u.data.user) { show("vAuth"); return; }
+  state.user = u.data.user;
+
+  const r = await db.from("membres")
+    .select("role, organisations(id, nom, pays)")
+    .eq("user_id", state.user.id);
+  if (r.error) { show("vAuth"); msg("loginMsg", frError(r.error), "err"); return; }
+
+  const first = (r.data || []).find(x => x.organisations);
+  if (!first) { show("vOrg"); return; }
+
+  state.org = first.organisations;
+  state.role = first.role;
+  $("dashOrg").textContent = state.org.nom;
+  $("dashRole").textContent = ROLES[state.role] || state.role;
+  const meta = state.user.user_metadata || {};
+  $("dashUser").textContent = (meta.nom_complet ? meta.nom_complet + " · " : "") + (state.user.email || "");
+
+  $("addCard").hidden = !canEdit();
+  $("noRight").hidden = canEdit();
+  $("ePays").value = state.org.pays in COUNTRIES ? state.org.pays : "GN";
+  $("eDevise").value = COUNTRY_CURRENCY[$("ePays").value] || "GNF";
+
+  show("vDash");
+  await loadEtabs();
+  loadReservations();
+}
+
+async function loadEtabs() {
+  const r = await db.from("etablissements")
+    .select("*")
+    .eq("organisation_id", state.org.id)
+    .order("created_at", { ascending: true });
+  if (r.error) { $("etabList").innerHTML = '<p class="msg err">' + esc(frError(r.error)) + "</p>"; return; }
+  state.etabs = r.data || [];
+
+  state.photos = {};
+  const ids = state.etabs.map(x => x.id);
+  if (ids.length) {
+    const p = await db.from("photos_etablissement")
+      .select("*")
+      .in("etablissement_id", ids)
+      .order("ordre", { ascending: true })
+      .order("created_at", { ascending: true });
+    if (p.error) { $("etabList").innerHTML = '<p class="msg err">' + esc(frError(p.error)) + "</p>"; return; }
+    (p.data || []).forEach(x => {
+      (state.photos[x.etablissement_id] = state.photos[x.etablissement_id] || []).push(x);
+    });
+  }
+  renderEtabs();
+  if (state.photoEtab) renderPhotos();
+}
+
+function renderEtabs() {
+  fillEtabFilter();
+  $("etabEmpty").hidden = state.etabs.length > 0;
+  $("etabList").innerHTML = state.etabs.map(x => {
+    const photos = state.photos[x.id] || [];
+    const n = photos.length;
+    const place = [x.quartier, x.ville, COUNTRIES[x.pays] || x.pays].filter(Boolean).join(", ");
+    const prix = x.prix_moyen != null
+      ? Number(x.prix_moyen).toLocaleString("fr-FR") + " " + esc(x.devise) + " / personne" : "";
+    let statut;
+    if (!x.actif) statut = '<span class="badge off">Masqué</span>';
+    else if (n < MIN_PHOTOS) {
+      const manque = MIN_PHOTOS - n;
+      statut = '<span class="badge off">Caché au public : il manque ' + manque + " photo" + (manque > 1 ? "s" : "") + "</span>";
+    } else statut = '<span class="badge on">Visible au public</span>';
+    const cover = n > 0
+      ? '<img loading="lazy" alt="" src="' + esc(photoUrl(photos[0].chemin)) + '">'
+      : "🍽️";
+    return '<div class="etab">' +
+      '<div class="cover">' + cover + "</div>" +
+      '<div class="info">' +
+        '<span class="badge">' + (x.type === "hotel" ? "Hôtel" : "Restaurant") + "</span>" +
+        "<h3>" + esc(x.nom) + "</h3>" +
+        '<div class="place">📍 ' + esc(place) + "</div>" +
+        (prix ? '<div class="price">' + prix + "</div>" : "") +
+        statut +
+        '<button class="btn btn-ghost small" type="button" data-photos="' + esc(x.id) + '">📷 Photos (' + n + ")</button>" +
+      "</div></div>";
+  }).join("");
+}
+
+$("etabList").addEventListener("click", e => {
+  const b = e.target.closest("[data-photos]");
+  if (b) openPhotos(b.dataset.photos);
+});
+
+$("fOrg").addEventListener("submit", async e => {
+  e.preventDefault();
+  const nom = $("orgName").value.trim();
+  if (!nom) return msg("orgMsg", "Entre le nom de ton organisation.", "err");
+  msg("orgMsg", "");
+  busy($("orgBtn"), true, "Création…");
+  const r = await db.from("organisations")
+    .insert({ nom: nom, pays: $("orgCountry").value })
+    .select()
+    .single();
+  busy($("orgBtn"), false, "Créer mon organisation");
+  if (r.error) return msg("orgMsg", frError(r.error), "err");
+  loadDashboard();
+});
+
+$("ePays").addEventListener("change", () => {
+  $("eDevise").value = COUNTRY_CURRENCY[$("ePays").value] || "GNF";
+});
+
+$("fEtab").addEventListener("submit", async e => {
+  e.preventDefault();
+  const nom = $("eNom").value.trim();
+  const ville = $("eVille").value.trim();
+  const tel = $("eTel").value.replace(/\D/g, "");
+  const prixTxt = $("ePrix").value.trim();
+  if (!nom) return msg("eMsg", "Entre le nom du restaurant.", "err");
+  if (!ville) return msg("eMsg", "Entre la ville.", "err");
+  if (tel.length < 8 || tel.length > 15) return msg("eMsg", "Le numéro WhatsApp doit avoir entre 8 et 15 chiffres, avec l'indicatif du pays.", "err");
+  if (prixTxt !== "" && Number(prixTxt) < 0) return msg("eMsg", "Le prix ne peut pas être négatif.", "err");
+  const desc = $("eDesc").value.trim();
+  msg("eMsg", "");
+  busy($("eBtn"), true, "Enregistrement…");
+  const r = await db.from("etablissements").insert({
+    organisation_id: state.org.id,
+    type: "restaurant",
+    nom: nom,
+    pays: $("ePays").value,
+    ville: ville,
+    quartier: $("eQuartier").value.trim(),
+    devise: $("eDevise").value,
+    telephone: tel,
+    prix_moyen: prixTxt === "" ? null : Number(prixTxt),
+    description: desc ? { fr: desc } : {}
+  }).select().single();
+  busy($("eBtn"), false, "Enregistrer le restaurant");
+  if (r.error) return msg("eMsg", frError(r.error), "err");
+  $("fEtab").reset();
+  $("ePays").value = state.org.pays in COUNTRIES ? state.org.pays : "GN";
+  $("eDevise").value = COUNTRY_CURRENCY[$("ePays").value] || "GNF";
+  msg("eMsg", "Restaurant enregistré. Ajoute maintenant au moins " + MIN_PHOTOS + " photos (section « Photos » ci-dessus) pour qu'il soit visible au public.", "ok");
+  state.photoEtab = r.data.id;
+  await loadEtabs();
+  openPhotos(r.data.id);
+});
+
+/* =========================================================
+   5. PHOTOS
+   ========================================================= */
+function currentEtab() {
+  return state.etabs.find(x => x.id === state.photoEtab) || null;
+}
+
+function openPhotos(etabId) {
+  state.photoEtab = etabId;
+  msg("phMsg", "");
+  renderPhotos();
+  $("photosCard").hidden = false;
+  $("photosCard").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+$("phClose").addEventListener("click", () => {
+  state.photoEtab = null;
+  $("photosCard").hidden = true;
+});
+
+function renderPhotos() {
+  const etab = currentEtab();
+  if (!etab) { $("photosCard").hidden = true; return; }
+  const photos = state.photos[etab.id] || [];
+  const n = photos.length;
+  $("phTitle").textContent = "Photos : " + etab.nom;
+  let status = n + " photo" + (n > 1 ? "s" : "") + " sur " + MIN_PHOTOS + " minimum (maximum " + MAX_PHOTOS + "). ";
+  if (n < MIN_PHOTOS) status += "Il manque " + (MIN_PHOTOS - n) + " photo" + (MIN_PHOTOS - n > 1 ? "s" : "") + " pour que l'établissement soit visible au public.";
+  else status += "Ton établissement a assez de photos.";
+  $("phStatus").textContent = status;
+
+  const edit = canEdit();
+  $("phEmpty").hidden = n > 0;
+  $("phGrid").innerHTML = photos.map((p, i) =>
+    '<div class="ph">' +
+      '<img loading="lazy" alt="Photo ' + (i + 1) + '" src="' + esc(photoUrl(p.chemin)) + '">' +
+      (i === 0 ? '<span class="tag">Couverture</span>' : "") +
+      (edit
+        ? '<div class="bar">' +
+            (i === 0 ? "" : '<button class="btn btn-ghost small" type="button" data-cover="' + esc(p.id) + '">★ Mettre en couverture</button>') +
+            '<button class="btn btn-danger small" type="button" data-del="' + esc(p.id) + '">Supprimer</button>' +
+          "</div>"
+        : "") +
+    "</div>"
+  ).join("");
+  $("phUpload").hidden = !edit || n >= MAX_PHOTOS;
+}
+
+$("phGrid").addEventListener("click", async e => {
+  const del = e.target.closest("[data-del]");
+  const cov = e.target.closest("[data-cover]");
+  const etab = currentEtab();
+  if (!etab || state.uploading) return;
+  const photos = state.photos[etab.id] || [];
+
+  if (del) {
+    const p = photos.find(x => x.id === del.dataset.del);
+    if (!p) return;
+    if (!confirm("Supprimer cette photo ?")) return;
+    del.disabled = true;
+    const r = await db.from("photos_etablissement").delete().eq("id", p.id);
+    if (r.error) { del.disabled = false; return msg("phMsg", frError(r.error), "err"); }
+    await db.storage.from(BUCKET).remove([p.chemin]);
+    const reste = photos.length - 1;
+    await loadEtabs();
+    if (reste < MIN_PHOTOS) msg("phMsg", "Photo supprimée. Attention : avec moins de " + MIN_PHOTOS + " photos, l'établissement est caché au public.", "info");
+    else msg("phMsg", "Photo supprimée.", "ok");
+    return;
+  }
+
+  if (cov) {
+    const p = photos.find(x => x.id === cov.dataset.cover);
+    if (!p) return;
+    cov.disabled = true;
+    const plusPetit = Math.min.apply(null, photos.map(x => x.ordre));
+    const r = await db.from("photos_etablissement").update({ ordre: plusPetit - 1 }).eq("id", p.id);
+    if (r.error) { cov.disabled = false; return msg("phMsg", frError(r.error), "err"); }
+    await loadEtabs();
+    msg("phMsg", "Nouvelle photo de couverture enregistrée.", "ok");
+  }
+});
+
+/* Réduit une photo : 1600 px maximum, JPEG, moins de 1,5 Mo */
+function chargerImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("illisible")); };
+    img.src = url;
+  });
+}
+
+async function compresser(file) {
+  let src;
+  try {
+    src = await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch (e) {
+    src = await chargerImage(file);
+  }
+  const largeur = src.width || src.naturalWidth;
+  const hauteur = src.height || src.naturalHeight;
+  if (!largeur || !hauteur) throw new Error("illisible");
+  const ratio = Math.min(1, 1600 / Math.max(largeur, hauteur));
+  const w = Math.max(1, Math.round(largeur * ratio));
+  const h = Math.max(1, Math.round(hauteur * ratio));
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(src, 0, 0, w, h);
+  if (src.close) src.close();
+  let qualite = 0.82, blob = null;
+  for (let i = 0; i < 4; i++) {
+    blob = await new Promise(r => canvas.toBlob(r, "image/jpeg", qualite));
+    if (blob && blob.size <= 1500000) break;
+    qualite -= 0.15;
+  }
+  if (!blob) throw new Error("compression impossible");
+  return blob;
+}
+
+$("phFile").addEventListener("change", async e => {
+  const etab = currentEtab();
+  const fichiers = Array.from(e.target.files || []);
+  e.target.value = "";
+  if (!etab || fichiers.length === 0 || state.uploading) return;
+  if (!canEdit()) return msg("phMsg", "Ton rôle ne permet pas d'ajouter des photos.", "err");
+
+  const existantes = state.photos[etab.id] || [];
+  const place = MAX_PHOTOS - existantes.length;
+  if (place <= 0) return msg("phMsg", "Cet établissement a déjà " + MAX_PHOTOS + " photos.", "err");
+  let aEnvoyer = fichiers;
+  let avertissement = "";
+  if (fichiers.length > place) {
+    aEnvoyer = fichiers.slice(0, place);
+    avertissement = " (limite de " + MAX_PHOTOS + " photos : " + (fichiers.length - place) + " photo(s) ignorée(s))";
+  }
+
+  state.uploading = true;
+  $("phLabel").classList.add("disabled");
+  let ok = 0, echecs = [];
+  let ordre = existantes.length ? Math.max.apply(null, existantes.map(x => x.ordre)) + 1 : 0;
+
+  for (let i = 0; i < aEnvoyer.length; i++) {
+    const f = aEnvoyer[i];
+    msg("phMsg", "Envoi de la photo " + (i + 1) + " sur " + aEnvoyer.length + "…", "info");
+    if (!f.type || f.type.indexOf("image/") !== 0) { echecs.push(f.name + " : ce n'est pas une image."); continue; }
+    if (f.size > 25 * 1024 * 1024) { echecs.push(f.name + " : fichier trop lourd (25 Mo maximum)."); continue; }
+    let blob;
+    try {
+      blob = await compresser(f);
+    } catch (err) {
+      echecs.push(f.name + " : photo illisible (utilise une photo JPG ou PNG).");
+      continue;
+    }
+    const chemin = etab.id + "/" + uid() + ".jpg";
+    const up = await db.storage.from(BUCKET).upload(chemin, blob, { contentType: "image/jpeg", upsert: false });
+    if (up.error) { echecs.push(f.name + " : " + frError(up.error)); continue; }
+    const ins = await db.from("photos_etablissement").insert({ etablissement_id: etab.id, chemin: chemin, ordre: ordre });
+    if (ins.error) {
+      await db.storage.from(BUCKET).remove([chemin]);
+      echecs.push(f.name + " : " + frError(ins.error));
+      continue;
+    }
+    ordre++;
+    ok++;
+  }
+
+  state.uploading = false;
+  $("phLabel").classList.remove("disabled");
+  await loadEtabs();
+  const n = (state.photos[etab.id] || []).length;
+  let texte = ok + " photo" + (ok > 1 ? "s" : "") + " ajoutée" + (ok > 1 ? "s" : "") + avertissement + ".";
+  if (echecs.length) texte += " Problèmes : " + echecs.join(" ");
+  if (n >= MIN_PHOTOS && etab.actif) texte += " Ton établissement est maintenant visible au public.";
+  msg("phMsg", texte, echecs.length ? "err" : "ok");
+});
+
+/* =========================================================
+   5 bis. RÉSERVATIONS
+   ========================================================= */
+const STATUTS = { en_attente: "En attente", confirmee: "Confirmée", annulee: "Annulée", absent: "Client absent", terminee: "Terminée" };
+
+function etabDe(id) { return state.etabs.find(x => x.id === id) || null; }
+function tzDe(id) { const e = etabDe(id); return (e && e.fuseau_horaire) || "Africa/Conakry"; }
+
+function jourCle(iso, tz) { return new Date(iso).toLocaleDateString("en-CA", { timeZone: tz }); }
+function jourTexte(iso, tz) {
+  return new Date(iso).toLocaleDateString("fr-FR", { timeZone: tz, weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+function heureTexte(iso, tz) {
+  return new Date(iso).toLocaleTimeString("fr-FR", { timeZone: tz, hour: "2-digit", minute: "2-digit" });
+}
+
+function quand(r) {
+  const tz = tzDe(r.etablissement_id);
+  if (r.date_depart) return "du " + jourTexte(r.date_heure, tz) + " au " + jourTexte(r.date_depart, tz);
+  return jourTexte(r.date_heure, tz) + " à " + heureTexte(r.date_heure, tz);
+}
+
+function messageClient(r) {
+  const e = etabDe(r.etablissement_id);
+  const nomEtab = e ? e.nom : "notre établissement";
+  const pers = r.nb_personnes + " personne" + (r.nb_personnes > 1 ? "s" : "");
+  const q = quand(r);
+  if (r.statut === "confirmee") return "Bonjour " + r.nom_client + ", votre réservation chez " + nomEtab + " est confirmée : " + q + ", " + pers + ". À bientôt !";
+  if (r.statut === "annulee") return "Bonjour " + r.nom_client + ", nous sommes désolés : nous ne pouvons pas confirmer votre réservation chez " + nomEtab + " (" + q + "). N'hésitez pas à nous proposer un autre horaire.";
+  return "Bonjour " + r.nom_client + ", nous avons bien reçu votre demande de réservation chez " + nomEtab + " (" + q + ", " + pers + "). Nous revenons vers vous très vite.";
+}
+
+function fillEtabFilter() {
+  const sel = $("fEt");
+  const avant = sel.value;
+  sel.innerHTML = '<option value="">Tous mes établissements</option>' +
+    state.etabs.map(x => '<option value="' + esc(x.id) + '">' + esc(x.nom) + "</option>").join("");
+  sel.value = state.etabs.some(x => x.id === avant) ? avant : "";
+}
+
+async function loadReservations() {
+  const ids = state.etabs.map(x => x.id);
+  $("resCard").hidden = ids.length === 0;
+  if (ids.length === 0) { state.reservations = []; return; }
+  const r = await db.from("reservations")
+    .select("*")
+    .in("etablissement_id", ids)
+    .order("date_heure", { ascending: true })
+    .limit(500);
+  if (r.error) { msg("resMsg", frError(r.error), "err"); return; }
+  state.reservations = r.data || [];
+  renderReservations();
+}
+
+function renderReservations() {
+  const fEt = $("fEt").value, fSt = $("fSt").value, fPe = $("fPe").value;
+  const limite = Date.now() - 6 * 3600 * 1000;
+  const toutes = state.reservations;
+  const attente = toutes.filter(r => r.statut === "en_attente" && new Date(r.date_depart || r.date_heure).getTime() >= limite).length;
+  $("resSub").textContent = attente === 0
+    ? "Aucune demande en attente de réponse."
+    : attente + " demande" + (attente > 1 ? "s" : "") + " en attente de réponse.";
+
+  let liste = toutes.filter(r =>
+    (!fEt || r.etablissement_id === fEt) &&
+    (!fSt || r.statut === fSt) &&
+    (fPe === "tout" ||
+      (fPe === "avenir" ? new Date(r.date_depart || r.date_heure).getTime() >= limite
+                        : new Date(r.date_depart || r.date_heure).getTime() < limite))
+  );
+  if (fPe === "passe") liste = liste.slice().reverse();
+
+  $("resEmpty").hidden = liste.length > 0;
+  let html = "", dernierJour = "";
+  liste.forEach(r => {
+    const tz = tzDe(r.etablissement_id);
+    const jour = jourCle(r.date_heure, tz);
+    if (jour !== dernierJour) {
+      html += '<div class="day">' + esc(jourTexte(r.date_heure, tz)) + "</div>";
+      dernierJour = jour;
+    }
+    const e = etabDe(r.etablissement_id);
+    const tel = String(r.telephone_client || "").replace(/\D/g, "");
+    const quandTxt = r.date_depart ? "Séjour " + quand(r) : "🕒 " + heureTexte(r.date_heure, tz);
+    const pers = r.nb_personnes + " pers.";
+    let actions = "";
+    if (r.statut === "en_attente") {
+      actions += '<button class="btn btn-gold small" type="button" data-st="confirmee" data-id="' + esc(r.id) + '">✔ Confirmer</button>' +
+                 '<button class="btn btn-danger small" type="button" data-st="annulee" data-id="' + esc(r.id) + '">Refuser</button>';
+    } else if (r.statut === "confirmee") {
+      actions += '<button class="btn btn-ghost small" type="button" data-st="terminee" data-id="' + esc(r.id) + '">Terminée</button>' +
+                 '<button class="btn btn-ghost small" type="button" data-st="absent" data-id="' + esc(r.id) + '">Client absent</button>' +
+                 '<button class="btn btn-danger small" type="button" data-st="annulee" data-id="' + esc(r.id) + '">Annuler</button>';
+    }
+    if (tel && (r.statut === "en_attente" || r.statut === "confirmee" || r.statut === "annulee")) {
+      const texte = r.statut === "confirmee" ? "💬 Envoyer la confirmation"
+                  : r.statut === "annulee" ? "💬 Prévenir le client" : "💬 Répondre sur WhatsApp";
+      actions += '<a class="btn btn-wa small" target="_blank" rel="noopener" href="https://wa.me/' + tel + "?text=" + encodeURIComponent(messageClient(r)) + '">' + texte + "</a>";
+    }
+    html += '<div class="res">' +
+      '<div class="row1"><span class="who">' + esc(r.nom_client) + "</span>" +
+        '<span class="st ' + esc(r.statut) + '">' + esc(STATUTS[r.statut] || r.statut) + "</span></div>" +
+      '<div class="meta">' + esc(quandTxt) + " · 👥 " + esc(pers) + (e ? " · " + esc(e.nom) : "") + "</div>" +
+      (tel ? '<div class="meta">📞 <a href="tel:+' + tel + '">+' + esc(tel) + "</a></div>" : "") +
+      (r.note ? '<div class="note">' + esc(r.note) + "</div>" : "") +
+      (actions ? '<div class="acts">' + actions + "</div>" : "") +
+    "</div>";
+  });
+  $("resList").innerHTML = html;
+}
+
+["fEt", "fSt", "fPe"].forEach(id => $(id).addEventListener("change", renderReservations));
+$("resRefresh").addEventListener("click", async () => {
+  msg("resMsg", "");
+  await loadReservations();
+});
+
+$("resList").addEventListener("click", async e => {
+  const b = e.target.closest("[data-st]");
+  if (!b) return;
+  const id = b.dataset.id, statut = b.dataset.st;
+  if (statut === "annulee" && !confirm("Annuler cette réservation ?")) return;
+  b.disabled = true;
+  const r = await db.from("reservations").update({ statut: statut }).eq("id", id);
+  if (r.error) { b.disabled = false; return msg("resMsg", frError(r.error), "err"); }
+  msg("resMsg", statut === "confirmee" ? "Réservation confirmée. Utilise « Envoyer la confirmation » pour prévenir le client." : "Réservation mise à jour.", "ok");
+  await loadReservations();
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && state.org && !$("vDash").hidden) loadReservations();
+});
+
+/* =========================================================
+   6. DÉMARRAGE
+   ========================================================= */
+(async function start() {
+  fillSelects();
+  if (!db) {
+    show("vAuth");
+    msg("loginMsg", "Le service est indisponible. Vérifie ta connexion internet puis recharge la page.", "err");
+    return;
+  }
+  const s = await db.auth.getSession();
+  if (s.data && s.data.session) loadDashboard();
+  else show("vAuth");
+})();
+</script>
+</body>
+</html>
